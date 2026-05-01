@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tətbiqi Fizika — İmtahan Hazırlıq Vərəqi</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --card: #131720;
+    --border: #1e2535;
+    --accent: #4f9cf9;
+    --accent2: #f97b4f;
+    --accent3: #4ff9c0;
+    --accent4: #f9d74f;
+    --text: #e8eaf0;
+    --muted: #8892a4;
+    --formula-bg: #0a0c11;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    padding: 0 0 60px;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0d1626 0%, #111827 50%, #0d1a26 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 32px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(79,156,249,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 5vw, 44px);
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: #fff;
+  }
+  header h1 span { color: var(--accent); }
+  header p {
+    color: var(--muted);
+    margin-top: 10px;
+    font-size: 15px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .badge-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .ba { background: rgba(79,156,249,0.15); color: var(--accent); border: 1px solid rgba(79,156,249,0.3); }
+  .bb { background: rgba(249,123,79,0.15); color: var(--accent2); border: 1px solid rgba(249,123,79,0.3); }
+  .bc { background: rgba(79,249,192,0.15); color: var(--accent3); border: 1px solid rgba(79,249,192,0.3); }
+
+  /* CLUSTER HEADERS */
+  .cluster {
+    max-width: 900px;
+    margin: 40px auto 0;
+    padding: 0 20px;
+  }
+  .cluster-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .cluster-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* TOPIC CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 18px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(79,156,249,0.25); }
+
+  .card-header {
+    padding: 16px 22px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .na { background: rgba(79,156,249,0.15); color: var(--accent); }
+  .nb { background: rgba(249,123,79,0.15); color: var(--accent2); }
+  .nc { background: rgba(79,249,192,0.15); color: var(--accent3); }
+
+  .card-header h3 {
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    flex: 1;
+  }
+  .toggle {
+    font-size: 18px;
+    color: var(--muted);
+    transition: transform 0.3s;
+    flex-shrink: 0;
+  }
+  .card.open .toggle { transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    padding: 0 22px 22px;
+    border-top: 1px solid var(--border);
+  }
+  .card.open .card-body { display: block; }
+
+  /* SECTIONS INSIDE CARD */
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 18px 0 8px;
+  }
+  .explanation {
+    font-size: 14px;
+    color: #bcc5d4;
+    line-height: 1.75;
+  }
+  .formula-block {
+    background: var(--formula-bg);
+    border: 1px solid #1a2030;
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 8px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: #d0e4ff;
+    line-height: 2;
+  }
+  .formula-block.orange { border-left-color: var(--accent2); color: #ffd8c0; }
+  .formula-block.green { border-left-color: var(--accent3); color: #c0ffe8; }
+
+  .formula-row {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  .f-name { color: var(--muted); font-size: 11px; min-width: 140px; }
+  .f-eq { color: #fff; font-weight: 600; }
+
+  .derivation {
+    background: rgba(79,156,249,0.04);
+    border: 1px solid rgba(79,156,249,0.1);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: #a0b4cc;
+    margin: 8px 0;
+    line-height: 1.9;
+  }
+  .graph-box {
+    background: #0b0e15;
+    border: 1px dashed #1e2535;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: #7a8899;
+    margin: 8px 0;
+  }
+  .graph-box strong { color: #a0b4cc; }
+
+  .unit-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 8px 0;
+  }
+  .unit-table th {
+    text-align: left;
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.04);
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .unit-table td {
+    padding: 8px 12px;
+    border-top: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    color: #c8d8ec;
+  }
+  .unit-table td:first-child { color: var(--accent3); }
+
+  .tip {
+    background: rgba(249,215,79,0.07);
+    border: 1px solid rgba(249,215,79,0.2);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 13px;
+    color: #f0d070;
+    margin-top: 12px;
+  }
+  .tip::before { content: '⚡ '; }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    max-width: 900px;
+    margin: 30px auto 0;
+    padding: 0 20px;
+    display: flex;
+    gap: 6px;
+  }
+  .pb-seg {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .pb-seg.a { background: rgba(79,156,249,0.5); }
+  .pb-seg.b { background: rgba(249,123,79,0.5); }
+  .pb-seg.c { background: rgba(79,249,192,0.5); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Tətbiqi <span>Fizika</span> — İmtahan Hazırlığı</h1>
+  <p>SDF2 · Bütün 11 Mövzu · Formul + İzah + Çıxarış + Qrafik</p>
+  <div class="badge-row">
+    <span class="badge ba">Klaster A: Yüklü Zərrəciklər</span>
+    <span class="badge bb">Klaster B: Rəqslər</span>
+    <span class="badge bc">Klaster C: İşıq və EM Dalğaları</span>
+  </div>
+</header>
+
+<div class="progress-bar">
+  <div class="pb-seg a"></div>
+  <div class="pb-seg a"></div>
+  <div class="pb-seg a"></div>
+  <div class="pb-seg a"></div>
+  <div class="pb-seg b"></div>
+  <div class="pb-seg b"></div>
+  <div class="pb-seg b"></div>
+  <div class="pb-seg c"></div>
+  <div class="pb-seg c"></div>
+  <div class="pb-seg c"></div>
+  <div class="pb-seg c"></div>
+</div>
+
+<!-- ===== CLUSTER A ===== -->
+<div class="cluster">
+  <div class="cluster-title" style="color:var(--accent)">⚡ Klaster A — Yüklü Zərrəciklər və Sahələr</div>
+
+  <!-- TOPIC 1 -->
+  <div class="card open">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num na">01</span>
+      <h3>Yüklü Zərrəciklərin Elektrik Sahəsində Hərəkəti</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="section-label">İzah</div>
+      <div class="explanation">
+        Elektrik sahəsindəki yüklü zərrəciyə <em>F = qE</em> qüvvəsi təsir edir. Zərrəcik öz yükünün işarəsinə görə sahə xəttləri boyunca (+) və ya əksə (−) hərəkət edir. Elektron kütləcə çox yüngül olduğundan böyük sürətlənmə alır.
+      </div>
+
+      <div class="section-label">Düsturlar</div>
+      <div class="formula-block">
+        <div class="formula-row"><span class="f-name">Qüvvə:</span> <span class="f-eq">F = qE</span></div>
+        <div class="formula-row"><span class="f-name">2-ci Newton qanunu:</span> <span class="f-eq">F = ma → a = qE/m</span></div>
+        <div class="formula-row"><span class="f-name">Sürət (t zamanda):</span> <span class="f-eq">v = v₀ + at = v₀ + (qE/m)t</span></div>
+        <div class="formula-row"><span class="f-name">Kinetik enerji:</span> <span class="f-eq">Eₖ = qU = mv²/2</span></div>
+        <div class="formula-row"><span class="f-name">Sürət (U gərginlikdən):</span> <span class="f-eq">v = √(2qU/m)</span></div>
+        <div class="formula-row"><span class="f-name">Yol (sahəyə perp.):</span> <span class="f-eq">y = (qE/2m)·(x/v₀)²</span></div>
+      </div>
+
+      <div class="section-label">Çıxarış</div>
+      <div class="derivation">
+        1. Sahəyə paralel (x-ox): v₀x = const → x = v₀·t<br>
+        2. Sahəyə perpendikulyar (y-ox): a = qE/m → y = ½at²<br>
+        3. t = x/v₀ yerinə qoyulur: <strong>y = (qEx²)/(2mv₀²)</strong> — parabolik trayektoriya
+      </div>
+
+      <div class="section-label">Qrafiklər</div>
+      <div class="graph-box">
+        <strong>Trayektoriya:</strong> Sahəyə paralel daxil olan zərrəcik parabolik yol çəkir (top atışına oxşar)<br>
+        <strong>v(t):</strong> y-komponenti xətti artır, x-komponenti sabit qalır<br>
+        <strong>E-U qrafiki:</strong> Paralel plitələrdə E = U/d (sabit)
+      </div>
+      <div class="tip">U gərginliyi altında sürətlənən zərrəcik üçün v = √(2qU/m) — bu düstur çox gəlir!</div>
+    </div>
+  </div>
+
+  <!-- TOPIC 2 -->
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num na">02</span>
+      <h3>Yüklü Zərrəciklərin Maqnit Sahəsində Hərəkəti</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="section-label">İzah</div>
+      <div class="explanation">
+        Maqnit sahəsindəki hərəkət edən yüklü zərrəciyə Lorens qüvvəsi (F = qvB sinθ) təsir edir. Bu qüvvə həmişə sürətə perpendikulyardır, buna görə iş görmür, yalnız istiqaməti dəyişdirir. Nəticədə zərrəcik dairəvi orbit çəkir.
+      </div>
+
+      <div class="section-label">Düsturlar</div>
+      <div class="formula-block">
+        <div class="formula-row"><span class="f-name">Lorens qüvvəsi:</span> <span class="f-eq">F = qvB sinθ</span></div>
+        <div class="formula-row"><span class="f-name">Dairəvi hərəkət:</span> <span class="f-eq">qvB = mv²/r → r = mv/(qB)</span></div>
+        <div class="formula-row"><span class="f-name">Dövr:</span> <span class="f-eq">T = 2πr/v = 2πm/(qB)</span></div>
+        <div class="formula-row"><span class="f-name">Tezlik (siklotron):</span> <span class="f-eq">ν = qB/(2πm)</span></div>
+        <div class="formula-row"><span class="f-name">Bucaq tezliyi:</span> <span class="f-eq">ω = qB/m</span></div>
+      </div>
+
+      <div class="section-label">Çıxarış</div>
+      <div class="derivation">
+        Lorens qüvvəsi = Mərkəzdənqaçma qüvvəsi:<br>
+        qvB = mv²/r<br>
+        <strong>r = mv/(qB)</strong><br>
+        Dövr: T = 2πr/v = 2π·(mv/qB)/v = <strong>2πm/(qB)</strong> — sürətdən asılı deyil!
+      </div>
+
+      <div class="section-label">Qrafiklər</div>
+      <div class="graph-box">
+        <strong>v ⊥ B:</strong> Dairəvi orbit, r = mv/qB<br>
+        <strong>v ∥ B:</strong> Düzxətli hərəkət, qüvvə = 0<br>
+        <strong>v açılı B-yə:</strong> Spiral (helikal) hərəkət<br>
+        <strong>r-v qrafiki:</strong> Xətti (r ∝ v)
+      </div>
+      <div class="tip">T dövrü sürətdən asılı deyil — siklotronun əsas prinsipi budur!</div>
+    </div>
+  </div>
+
+  <!-- TOPIC 3 -->
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num na">03</span>
+      <h3>Holl Effekti və Onun Tətbiqləri</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="section-label">İzah</div>
+      <div class="explanation">
+        Cərəyan keçirən iletken maqnit sahəsinə yerləşdirildikdə, Lorens qüvvəsi yük daşıyıcılarını iletkenin bir kənarına sıxır. Nəticədə iki kənar arasında Holl gərginliyi (U_H) yaranır. Bu effekt yük daşıyıcılarının işarəsini və konsentrasiyasını müəyyən etməyə imkan verir.
+      </div>
+
+      <div class="section-label">Düsturlar</div>
+      <div class="formula-block">
+        <div class="formula-row"><span class="f-name">Holl gərginliyi:</span> <span class="f-eq">U_H = R_H · (I·B)/d</span></div>
+        <div class="formula-row"><span class="f-name">Holl sabiti:</span> <span class="f-eq">R_H = 1/(n·q)  [m³/C]</span></div>
+        <div class="formula-row"><span class="f-name">Sahə Holl:</span> <span class="f-eq">E_H = v_d · B</span></div>
+        <div class="formula-row"><span class="f-name">Konsentrasiya:</span> <span class="f-eq">n = I·B/(q·d·U_H)</span></div>
+        <div class="formula-row"><span class="f-name">Tarazlıq şərti:</span> <span class="f-eq">qE_H = qv_dB → E_H = v_dB</span></div>
+      </div>
+
+      <div class="section-label">Çıxarış</div>
+      <div class="derivation">
+        Yük daşıyıcıları B sahəsindən Lorens qüvvəsi alır → bir kənara yığılır → E_H sahəsi yaranır.<br>
+        Tarazlıqda: qE_H = qv_dB → E_H = v_dB<br>
+        U_H = E_H·d = v_d·B·d<br>
+        j = n·q·v_d → v_d = I/(n·q·A) = I/(n·q·d·w)<br>
+        <strong>U_H = (1/nq)·(IB/w) = R_H·IB/d</strong>
+      </div>
+
+      <div class="section-label">Qrafiklər</div>
+      <div class="graph-box">
+        <strong>U_H - B qrafiki:</strong> Xətti (U_H ∝ B)<br>
+        <strong>U_H - I qrafiki:</strong> Xətti (U_H ∝ I)<br>
+        <strong>İşarə:</strong> U_H müsbət → p-tip; mənfi → n-tip
+      </div>
+
+      <div class="section-label">Tətbiqlər</div>
+      <div class="explanation">
+        • Maqnit sahəsi sensoru (Hall sensoru)<br>
+        • Yarımkeçiricinin tipini (n/p) müəyyən etmək<br>
+        • Yük daşıyıcı konsentrasiyasını ölçmək<br>
+        • Cərəyan çeviricilər, kompaslar
+      </div>
+      <div class="tip">R_H mənfi olduqda — elektronlar (n-tip), müsbət olduqda — deşiklər (p-tip)!</div>
+    </div>
+  </div>
+
+  <!-- TOPIC 4 -->
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num na">04</span>
+      <h3>Lorens Qüvvəsinin Tətbiqləri</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="section-label">İzah</div>
+      <div class="explanation">
+        Lorens qüvvəsi ümumi şəkildə: F = q(E + v×B). Elektrik + maqnit sahəsinin kombinasiyası çox praktik tətbiqlərə imkan verir: sürət seçici, kütlə spektrometri, siklotron.
+      </div>
+
+      <div class="section-label">Düsturlar</div>
+      <div class="formula-block">
+        <div class="formula-row"><span class="f-name">Ümumi Lorens:</span> <span class="f-eq">F = q(E + v×B)</span></div>
+        <div class="formula-row"><span class="f-name">Sürət seçici şərti:</span> <span class="f-eq">qE = qvB → v = E/B</span></div>
+        <div class="formula-row"><span class="f-name">Kütlə spektrometri:</span> <span class="f-eq">m = qBr/v = qB²r/E</span></div>
+        <div class="formula-row"><span class="f-name">Siklotron tezliyi:</span> <span class="f-eq">ω_c = qB/m</span></div>
+        <div class="formula-row"><span class="f-name">Siklotron enerjisi:</span> <span class="f-eq">Eₖ = q²B²r²/(2m)</span></div>
+      </div>
+
+      <div class="section-label">Çıxarış (Sürət Seçici)</div>
+      <div class="derivation">
+        E sahəsi yuxarı, B sahəsi aşağı (ya da tərsinə) qüvvə verir.<br>
+        Tarazlıq: F_el = F_maq → qE = qvB<br>
+        <strong>v = E/B</strong> — yalnız bu sürəti olan zərrəciklər keçir.
+      </div>
+
+      <div class="section-label">Qrafiklər</div>
+      <div class="graph-box">
+        <strong>Sürət seçici sxemi:</strong> E↑ + B· → yalnız v = E/B keçir<br>
+        <strong>Kütlə spektrometri:</strong> r ∝ m/q — ağır ionlar böyük qövs çəkir<br>
+        <strong>Siklotron spiralı:</strong> Hər dövrdə r artır, T sabit qalır
+      </div>
+      <div class="tip">Sürət seçicidə: v = E/B — kütlədən, yükdən asılı deyil!</div>
+    </div>
+  </div>
+
+  <!-- ===== CLUSTER B ===== -->
+  <div class="cluster-title" style="color:var(--accent2); margin-top: 40px;">🔊 Klaster B — Rəqslər</div>
+
+  <!-- TOPIC 5 -->
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num nb">05</span>
+      <h3>Elektromaqnit Rəqsləri. Tomson Dusturu</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="section-label">İzah</div>
+      <div class="explanation">
+        LC dövrəsində kondensator elektrik enerjisini, bobin maqnit enerjisini saxlayır. Şarj edilmiş kondensator bağlandıqda enerji arasında rəqs yaranır — elektromaqnit rəqsləri. Rəqsin tezliyi yalnız L və C-dən asılıdır.
+      </div>
+
+      <div class="section-label">Düsturlar</div>
+      <div class="formula-block orange">
+        <div class="formula-row"><span class="f-name">Tomson düsturu:</span> <span class="f-eq">T = 2π√(LC)</span></div>
+        <div class="formula-row"><span class="f-name">Tezlik:</span> <span class="f-eq">ν = 1/(2π√(LC))</span></div>
+        <div class="formula-row"><span class="f-name">Bucaq tezliyi:</span> <span class="f-eq">ω₀ = 1/√(LC)</span></div>
+        <div class="formula-row"><span class="f-name">Yük:</span> <span class="f-eq">q(t) = Q₀·cos(ω₀t + φ)</span></div>
+        <div class="formula-row"><span class="f-name">Cərəyan:</span> <span class="f-eq">i(t) = -I₀·sin(ω₀t + φ)</span></div>
+        <div class="formula-row"><span class="f-name">El. enerji:</span> <span class="f-eq">W_E = q²/(2C) = CU²/2</span></div>
+        <div class="formula-row"><span class="f-name">Maq. enerji:</span> <span class="f-eq">W_M = Li²/2</span></div>
+        <div class="formula-row"><span class="f-name">Ümumi enerji:</span> <span class="f-eq">W = Q₀²/(2C) = sabit</span></div>
+      </div>
+
+      <div class="section-label">Çıxarış</div>
+      <div class="derivation">
+        Kirxhof qanunu: U_L + U_C = 0<br>
+        L·(di/dt) + q/C = 0<br>
+        i = dq/dt → L·d²q/dt² + q/C = 0<br>
+        d²q/dt² + (1/LC)·q = 0 → <strong>ω₀² = 1/LC → T = 2π√(LC)</strong>
+      </div>
+
+      <div class="section-label">Qrafiklər</div>
+      <div class="graph-box">
+        <strong>q(t) və i(t):</strong> Kosinusoidal, aralarında 90° faz fərqi var<br>
+        <strong>W_E(t) və W_M(t):</strong> Antifazda rəqs edir, cəmi sabitdir<br>
+        <strong>T-L qrafiki:</strong> T ∝ √L (parabolik)
+      </div>
+      <div class="tip">T = 2π√(LC) — Tomson düsturu əzbər bilinməlidir!</div>
+    </div>
+  </div>
+
+  <!-- TOPIC 6 -->
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num nb">06</span>
+      <h3>Sönən Rəqslər. Loqarifmik Dekrement</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="section-label">İzah</div>
+      <div class="explanation">
+        Real LC dövrəsinin müqaviməti (R) enerjiyi istilik kimi dissipasiya edir. Nəticədə amplitud hər dövrdə azalır — sönən rəqslər yaranır. Sönmənin sürəti loqarifmik dekrement ilə xarakterizə edilir.
+      </div>
+
+      <div class="section-label">Düsturlar</div>
+      <div class="formula-block orange">
+        <div class="formula-row"><span class="f-name">Amplitud:</span> <span class="f-eq">A(t) = A₀·e^(-βt)</span></div>
+        <div class="formula-row"><span class="f-name">Sönmə əmsalı:</span> <span class="f-eq">β = R/(2L)</span></div>
+        <div class="formula-row"><span class="f-name">Sönən tezlik:</span> <span class="f-eq">ω = √(ω₀² - β²)</span></div>
+        <div class="formula-row"><span class="f-name">Loq. dekrement:</span> <span class="f-eq">δ = ln(Aₙ/Aₙ₊₁) = β·T</span></div>
+        <div class="formula-row"><span class="f-name">Keyfiyyət faktoru:</span> <span class="f-eq">Q = π/δ = ω/(2β)</span></div>
+        <div class="formula-row"><span class="f-name">Sönən rəqs t-si:</span> <span class="f-eq">x(t) = A₀e^(-βt)·cos(ωt + φ)</span></div>
+      </div>
+
+      <div class="section-label">Çıxarış</div>
+      <div class="derivation">
+        RLC dövrəsi: L·d²q/dt² + R·dq/dt + q/C = 0<br>
+        Həll forması: q = A₀e^(-βt)cos(ωt + φ), burada β = R/2L<br>
+        ω² = ω₀² - β² = 1/LC - (R/2L)²<br>
+        Loq. dekrement: δ = ln(A(t)/A(t+T)) = ln(e^(βT)) = <strong>βT</strong>
+      </div>
+
+      <div class="section-label">Qrafiklər</div>
+      <div class="graph-box">
+        <strong>x(t):</strong> Kosinusoidal rəqs, exponensial zərflər arasında (±A₀e^(-βt))<br>
+        <strong>β böyük olarsa:</strong> Sürətli sönmə — kritik sönmə (β = ω₀) mümkün<br>
+        <strong>Q-faktoru:</strong> Yüksək Q → az sönmə, kəskin rezonans
+      </div>
+      <div class="tip">δ = βT = R·T/(2L) = πR/(Lω) — loq. dekrement əzbər!</div>
+    </div>
+  </div>
+
+  <!-- TOPIC 7 -->
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num nb">07</span>
+      <h3>Sönməyən Rəqslər. Rezonans Hadisəsi</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="section-label">İzah</div>
+      <div class="explanation">
+        Xarici periodik qüvvə məcburi rəqslər yaradır. Xarici qüvvənin tezliyi sistemin öz tezliyinə bərabər olduqda rezonans baş verir — amplitud kəskin artır. Sönən sistemdə rezonans tezliyi ω_res = √(ω₀² - 2β²).
+      </div>
+
+      <div class="section-label">Düsturlar</div>
+      <div class="formula-block orange">
+        <div class="formula-row"><span class="f-name">Məcburi rəqs ampl.:</span> <span class="f-eq">A = F₀/m / √((ω₀²-ω²)² + 4β²ω²)</span></div>
+        <div class="formula-row"><span class="f-name">Rezonans tezliyi:</span> <span class="f-eq">ω_res = √(ω₀² - 2β²)</span></div>
+        <div class="formula-row"><span class="f-name">Rezonans ampl.:</span> <span class="f-eq">A_res = F₀/(2mβ√(ω₀²-β²))</span></div>
+        <div class="formula-row"><span class="f-name">Zəif söndükdə:</span> <span class="f-eq">ω_res ≈ ω₀</span></div>
+        <div class="formula-row"><span class="f-name">Q-faktor:</span> <span class="f-eq">Q = ω₀/(2β) = ω₀L/R</span></div>
+        <div class="formula-row"><span class="f-name">Faz fərqi:</span> <span class="f-eq">tanφ = 2βω/(ω₀²-ω²)</span></div>
+      </div>
+
+      <div class="section-label">Çıxarış</div>
+      <div class="derivation">
+        mx'' + 2βmx' + mω₀²x = F₀cos(ωt)<br>
+        Həll: x = A·cos(ωt - φ)<br>
+        A maksimum olması üçün dA/dω = 0:<br>
+        <strong>ω_res = √(ω₀² - 2β²)</strong>
+      </div>
+
+      <div class="section-label">Qrafiklər</div>
+      <div class="graph-box">
+        <strong>A(ω) — Amplitud-tezlik xarakteristikası:</strong><br>
+        β kiçildikcə pik kəskinləşir, A_res artır<br>
+        <strong>φ(ω) — Faz-tezlik:</strong> ω&lt;ω₀: φ≈0; ω=ω₀: φ=π/2; ω&gt;ω₀: φ≈π<br>
+        <strong>Rezonans pikinin eni:</strong> Δω = 2β (yarım güc nöqtələri)
+      </div>
+      <div class="tip">Rezonansda faz fərqi π/2 olur — bu çox vacibdir!</div>
+    </div>
+  </div>
+
+  <!-- ===== CLUSTER C ===== -->
+  <div class="cluster-title" style="color:var(--accent3); margin-top: 40px;">🌊 Klaster C — İşıq və Elektromaqnit Dalğaları</div>
+
+  <!-- TOPIC 8 -->
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num nc">08</span>
+      <h3>Fotometriya. Fotometrik Kəmiyyətlər</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="section-label">İzah</div>
+      <div class="explanation">
+        Fotometriya işıq mənbəyinin şüalanma xüsusiyyətlərini insan gözünün hissiyatını nəzərə alaraq ölçür. Əsas kəmiyyətlər: işıq axını (Φ), işıq şiddəti (I), işıqlanma (E), parlaqlıq (L).
+      </div>
+
+      <div class="section-label">Düsturlar</div>
+      <div class="formula-block green">
+        <div class="formula-row"><span class="f-name">İşıq şiddəti:</span> <span class="f-eq">I = dΦ/dΩ  [Kandela, cd]</span></div>
+        <div class="formula-row"><span class="f-name">İşıq axını:</span> <span class="f-eq">Φ = I·Ω  [Lümen, lm]</span></div>
+        <div class="formula-row"><span class="f-name">İşıqlanma:</span> <span class="f-eq">E = dΦ/dA  [Lyuks, lx]</span></div>
+        <div class="formula-row"><span class="f-name">Parlaqlıq:</span> <span class="f-eq">L = I/(A·cosθ)  [cd/m²]</span></div>
+        <div class="formula-row"><span class="f-name">Mərkəzi bucaq:</span> <span class="f-eq">dΩ = dA·cosθ/r²  [Steradian, sr]</span></div>
+        <div class="formula-row"><span class="f-name">Tam kürə:</span> <span class="f-eq">Ω = 4π sr</span></div>
+      </div>
+
+      <div class="section-label">Vahidlər Cədvəli</div>
+      <table class="unit-table">
+        <tr><th>Kəmiyyət</th><th>İşarə</th><th>Vahid</th><th>Açıqlama</th></tr>
+        <tr><td>İşıq şiddəti</td><td>I</td><td>kandela (cd)</td><td>SI əsas vahid</td></tr>
+        <tr><td>İşıq axını</td><td>Φ</td><td>lümen (lm)</td><td>1 lm = 1 cd·sr</td></tr>
+        <tr><td>İşıqlanma</td><td>E</td><td>lyuks (lx)</td><td>1 lx = 1 lm/m²</td></tr>
+        <tr><td>Parlaqlıq</td><td>L</td><td>cd/m²</td><td>nit də deyilir</td></tr>
+        <tr><td>Məkan bucağı</td><td>Ω</td><td>steradian (sr)</td><td>tam kürə = 4π</td></tr>
+      </table>
+      <div class="tip">Kandela SI-nin 7 əsas vahidindən biridir. Digərləri ilə qarışdırma!</div>
+    </div>
+  </div>
+
+  <!-- TOPIC 9 -->
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num nc">09</span>
+      <h3>İşıq Seli və Şiddəti. İşıqlanma Qanunları</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="section-label">İzah</div>
+      <div class="explanation">
+        İşıqlanma (E) səthin vahid sahəsinə düşən işıq axınıdır. İki əsas qanun: 1) məsafə artdıqca işıqlanma r²-ə tərs proporsional azalır; 2) işıq səthinə açı ilə düşdükdə cosθ əmsalı ilə azalır.
+      </div>
+
+      <div class="section-label">Düsturlar</div>
+      <div class="formula-block green">
+        <div class="formula-row"><span class="f-name">İşıqlanma:</span> <span class="f-eq">E = Φ/A = I·cosθ/r²</span></div>
+        <div class="formula-row"><span class="f-name">Məsafə qanunu:</span> <span class="f-eq">E = I/r²  (θ=0 olduqda)</span></div>
+        <div class="formula-row"><span class="f-name">Lambert qanunu:</span> <span class="f-eq">E = I·cosθ/r²</span></div>
+        <div class="formula-row"><span class="f-name">Diffuz səthdən:</span> <span class="f-eq">I(θ) = I₀·cosθ</span></div>
+        <div class="formula-row"><span class="f-name">İki mənbə:</span> <span class="f-eq">E = E₁ + E₂ (superpozisiya)</span></div>
+      </div>
+
+      <div class="section-label">Çıxarış (Lambert Qanunu)</div>
+      <div class="derivation">
+        Nöqtəvi mənbədən r məsafəsindəki dΩ məkan bucağına düşən axın: dΦ = I·dΩ<br>
+        dΩ = dA·cosθ/r² (proyeksiya şərtilə)<br>
+        dE = dΦ/dA = I·cosθ/r² → <strong>E = I·cosθ/r²</strong>
+      </div>
+
+      <div class="section-label">Qrafiklər</div>
+      <div class="graph-box">
+        <strong>E(r):</strong> E ∝ 1/r² — hiperbolik azalma<br>
+        <strong>E(θ):</strong> E ∝ cosθ — θ=0-da maksimum, θ=90°-də sıfır<br>
+        <strong>Lambert diaqramı:</strong> Diffuz səthin şüalanma diaqramı dairə şəklindədir
+      </div>
+      <div class="tip">E = I·cosθ/r² — bu iki qanunu birləşdirir, mütləq əzbərlə!</div>
+    </div>
+  </div>
+
+  <!-- TOPIC 10 -->
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num nc">10</span>
+      <h3>Elektromaqnit Dalğaları və Fiziki Kəmiyyətlər</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="section-label">İzah</div>
+      <div class="explanation">
+        EM dalğalar E və B sahələrinin bir-birini doğuraraq fəzada yayılmasıdır. Vakuumda c = 3×10⁸ m/s sürətlə yayılır. E ⊥ B ⊥ v (üç sahə bir-birinə perpendikulyar). Maddədə sürət: v = c/n.
+      </div>
+
+      <div class="section-label">Düsturlar</div>
+      <div class="formula-block green">
+        <div class="formula-row"><span class="f-name">Yayılma sürəti:</span> <span class="f-eq">c = 1/√(ε₀μ₀) = 3×10⁸ m/s</span></div>
+        <div class="formula-row"><span class="f-name">Maddədə sürət:</span> <span class="f-eq">v = c/n = 1/√(εμ)</span></div>
+        <div class="formula-row"><span class="f-name">Dalğa uzunluğu:</span> <span class="f-eq">λ = v/ν = vT</span></div>
+        <div class="formula-row"><span class="f-name">E-B əlaqəsi:</span> <span class="f-eq">E/B = c (vakuumda)</span></div>
+        <div class="formula-row"><span class="f-name">Umov-Poynting:</span> <span class="f-eq">S = (1/μ₀)·E×B = [W/m²]</span></div>
+        <div class="formula-row"><span class="f-name">S modulu:</span> <span class="f-eq">S = E·B/μ₀ = cε₀E²</span></div>
+        <div class="formula-row"><span class="f-name">Dalğa intensivliyi:</span> <span class="f-eq">I = &lt;S&gt; = cε₀E₀²/2</span></div>
+        <div class="formula-row"><span class="f-name">EM təzyiq:</span> <span class="f-eq">p = S/c = I/c</span></div>
+      </div>
+
+      <div class="section-label">EM Spektr Cədvəli</div>
+      <table class="unit-table">
+        <tr><th>Növ</th><th>Dalğa uzunluğu</th></tr>
+        <tr><td>Radio dalğaları</td><td>&gt; 1 mm</td></tr>
+        <tr><td>Mikrodal</td><td>1 mm – 1 m</td></tr>
+        <tr><td>İnfra-qırmızı</td><td>700 nm – 1 mm</td></tr>
+        <tr><td>Görünən işıq</td><td>380 – 700 nm</td></tr>
+        <tr><td>Ultrabənövşəyi</td><td>10 – 380 nm</td></tr>
+        <tr><td>Rentgen</td><td>0.01 – 10 nm</td></tr>
+        <tr><td>Qamma</td><td>&lt; 0.01 nm</td></tr>
+      </table>
+      <div class="tip">S = E×B/μ₀ — Poynting vektoru enerjinin axın istiqamətini göstərir!</div>
+    </div>
+  </div>
+
+  <!-- TOPIC 11 -->
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="num nc">11</span>
+      <h3>Maksvel Tənlikləri və Nəticələri</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="section-label">İzah</div>
+      <div class="explanation">
+        Maksvel tənlikləri klassik elektrodinamikanın tam nəzəri əsasıdır. Dörd tənlik elektrik sahəsi, maqnit sahəsi, yüklər və cərəyanlar arasındakı bütün əlaqələri ifadə edir.
+      </div>
+
+      <div class="section-label">4 Tənlik (İnteqral Forma)</div>
+      <div class="formula-block green">
+        <div class="formula-row"><span class="f-name">I. Qaus (elektrik):</span> <span class="f-eq">∮E·dA = q/ε₀</span></div>
+        <div class="formula-row"><span class="f-name">II. Qaus (maqnit):</span> <span class="f-eq">∮B·dA = 0</span></div>
+        <div class="formula-row"><span class="f-name">III. Faradey:</span> <span class="f-eq">∮E·dl = -dΦ_B/dt</span></div>
+        <div class="formula-row"><span class="f-name">IV. Amper-Maksvel:</span> <span class="f-eq">∮B·dl = μ₀I + μ₀ε₀·dΦ_E/dt</span></div>
+      </div>
+
+      <div class="section-label">Hər Tənliyin Mənası</div>
+      <div class="explanation">
+        <strong>I.</strong> Elektrik sahəsi qapalı səthdən yükə proporsional axı verir — Kulon qanununun ümumi forması.<br><br>
+        <strong>II.</strong> Maqnit monopolu yoxdur — maqnit sahəsi xətləri həmişə qapalıdır.<br><br>
+        <strong>III.</strong> Dəyişən maqnit sahəsi (dΦ_B/dt) elektrik sahəsi induksiya edir — Faradey induksiyası.<br><br>
+        <strong>IV.</strong> Cərəyan (I) VƏ dəyişən elektrik sahəsi (ε₀dΦ_E/dt) maqnit sahəsi yaradır. Yerdəyişmə cərəyanı Maksvelin əlavəsidir.
+      </div>
+
+      <div class="section-label">Nəticələr</div>
+      <div class="derivation">
+        Tənliklərdən EM dalğa tənliyi alınır:<br>
+        ∂²E/∂x² = μ₀ε₀·∂²E/∂t²<br>
+        Müqayisə edərək: <strong>c = 1/√(μ₀ε₀)</strong><br><br>
+        Digər nəticələr:<br>
+        • EM dalğaların mövcudluğu proqnoz edildi (1865)<br>
+        • İşığın EM dalğa olduğu sübut edildi<br>
+        • E ⊥ B ⊥ v olduğu çıxarıldı<br>
+        • Poynting vektoru enerjisi: S = E×B/μ₀
+      </div>
+
+      <div class="section-label">Qrafiklər</div>
+      <div class="graph-box">
+        <strong>EM dalğa diaqramı:</strong> E z-oxda, B y-oxda, yayılma x-oxda<br>
+        <strong>Faz əlaqəsi:</strong> E və B eyni fazda rəqs edir<br>
+        <strong>Amplitud əlaqəsi:</strong> E₀/B₀ = c
+      </div>
+      <div class="tip">IV tənlikdə yerdəyişmə cərəyanı (ε₀·dΦ_E/dt) Maksvelin orijinal əlavəsidir!</div>
+    </div>
+  </div>
+
+</div><!-- end cluster -->
+
+<!-- FOOTER -->
+<div style="max-width:900px; margin: 40px auto 0; padding: 0 20px; text-align:center; color: var(--muted); font-size:13px;">
+  Uğurlar imtahanda! 🎓 — Bütün mövzular: izah + düstur + çıxarış + qrafik
+</div>
+
+<script>
+function toggle(header) {
+  const card = header.parentElement;
+  card.classList.toggle('open');
+}
+// Open all by default except first (already open)
+document.querySelectorAll('.card').forEach((c, i) => {
+  if(i !== 0) c.classList.remove('open');
+});
+</script>
+</body>
+</html>
